@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VidaLEV — Vitrine de Gelatos, Potes e Picolés</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --ink: #1b2a22;
+      --muted: #5c6b62;
+      --brand: #1f5c3f;
+      --brand-ink: #ffffff;
+      --accent: #d97706;
+      --border: #e3e6e2;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.2rem; color: var(--brand); letter-spacing: 0.4px; }
+    .cart-btn {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero {
+      max-width: 1120px;
+      margin: 24px auto 12px;
+      padding: 0 20px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
+    .hero p { margin: 0; color: var(--muted); }
+    .tabs {
+      max-width: 1120px;
+      margin: 18px auto;
+      padding: 0 20px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      background: #eceae3;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .cat { font-size: 0.75rem; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+    .title { margin: 0; font-size: 1.05rem; }
+    .desc { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1; }
+    .price-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .price { font-weight: 800; font-size: 1.1rem; color: var(--brand); }
+    .add-btn {
+      border: 0;
+      background: var(--brand);
+      color: var(--brand-ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    /* Drawer do carrinho */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; justify-content: flex-end; z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(420px, 100%);
+      background: var(--surface);
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cart-items { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-controls button {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-weight: 700; cursor: pointer;
+    }
+    .wa-btn {
+      width: 100%;
+      border: 0;
+      background: #16a34a;
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">VIDA.LEV</div>
+    <button class="cart-btn" id="openCart">Carrinho (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>Gelatos, Potes e Picolés Artesanais</h1>
+    <p>Escolha seus favoritos, monte o carrinho e finalize o pedido direto no WhatsApp.</p>
+  </section>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-cat="Todos">Todos</button>
+    <button class="tab" data-cat="Potes">Potes</button>
+    <button class="tab" data-cat="Picolés">Picolés</button>
+  </nav>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">Seu Carrinho</h2>
+        <button id="closeCart" style="border:0;background:none;font-size:1.3rem;cursor:pointer;">✕</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.1rem;">
+        <span>Total</span>
+        <span id="cartTotal">R$ 0,00</span>
+      </div>
+      <input id="customerName" type="text" placeholder="Seu nome" style="padding:10px;border:1px solid var(--border);border-radius:10px;" />
+      <button class="wa-btn" id="sendWhatsApp">Enviar pedido no WhatsApp</button>
+    </aside>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = '5561981968071'; // Ajuste para o número oficial de pedidos
+    const FEED_URL = 'https://script.google.com/macros/s/AKfycbyTD5Oe8IL76YbmRPijJPOmwJCykG7qhr_4lS_PVCbE31LTmlnMyTrZehbHPUqOr0s/exec'; // Opcional: URL do Web App do Apps Script (doGet) retornando JSON
+
+    const FALLBACK_PRODUCTS = [
+      { id: 'PRD-001', nome: 'Merenguê de Morango', categoria: 'Potes', preco: 53.12, desc: 'Pote artesanal com morangos selecionados e textura cremosa.', img: 'https://placehold.co/600x400/e8f1ec/1f5c3f?text=Pote+Merengue' },
+      { id: 'PRD-005', nome: 'Gelato de Manga Artesanal', categoria: 'Potes', preco: 39.90, desc: 'Refrescante, leve e feito com fruta de verdade.', img: 'https://placehold.co/600x400/fff4db/b45309?text=Pote+Manga' },
+      { id: 'PRD-006', nome: 'Gelato de Pistache Artesanal', categoria: 'Potes', preco: 59.90, desc: 'Pasta de pistache intensa com finalização artesanal.', img: 'https://placehold.co/600x400/eaf3e2/1f5c3f?text=Pote+Pistache' },
+      { id: 'PIC-001', nome: 'Picolé Morango Zero Adição', categoria: 'Picolés', preco: 14.00, desc: 'Sabor intenso de morango em formato prático.', img: 'https://placehold.co/600x400/fde8e8/991b1b?text=Picole+Morango' },
+      { id: 'PIC-002', nome: 'Picolé Chocolate 70%', categoria: 'Picolés', preco: 16.00, desc: 'Cacau marcante com cobertura cremosa.', img: 'https://placehold.co/600x400/efe6df/4a2c18?text=Picole+Chocolate' }
+    ];
+
+    let products = [...FALLBACK_PRODUCTS];
+    let activeCategory = 'Todos';
+    const cart = new Map();
+
+    const fmtBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      const filtered = activeCategory === 'Todos'
+        ? products
+        : products.filter((p) => p.categoria === activeCategory);
+
+      grid.innerHTML = filtered.map((p) => `
+        <article class="card">
+          <img src="${p.img}" alt="${p.nome}" loading="lazy" />
+          <div class="card-body">
+            <span class="cat">${p.categoria}</span>
+            <h3 class="title">${p.nome}</h3>
+            <p class="desc">${p.desc}</p>
+            <div class="price-row">
+              <span class="price">${fmtBRL(p.preco)}</span>
+              <button class="add-btn" onclick="addToCart('${p.id}')">Adicionar</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.addToCart = function(id) {
+      const prod = products.find((p) => p.id === id);
+      if (!prod) return;
+      const current = cart.get(id) || { ...prod, qty: 0 };
+      current.qty += 1;
+      cart.set(id, current);
+      renderCart();
+    };
+
+    window.changeQty = function(id, delta) {
+      const item = cart.get(id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart.delete(id);
+      renderCart();
+    };
+
+    function renderCart() {
+      const itemsEl = document.getElementById('cartItems');
+      const countEl = document.getElementById('cartCount');
+      const totalEl = document.getElementById('cartTotal');
+
+      const items = [...cart.values()];
+      const count = items.reduce((acc, i) => acc + i.qty, 0);
+      const total = items.reduce((acc, i) => acc + i.qty * i.preco, 0);
+
+      countEl.textContent = count;
+      totalEl.textContent = fmtBRL(total);
+
+      if (!items.length) {
+        itemsEl.innerHTML = '<p style="color:var(--muted);">Seu carrinho está vazio.</p>';
+        return;
+      }
+
+      itemsEl.innerHTML = items.map((i) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700;">${i.nome}</div>
+            <div style="font-size:0.85rem;color:var(--muted);">${fmtBRL(i.preco)} cada</div>
+          </div>
+          <div class="qty-controls">
+            <button onclick="changeQty('${i.id}', -1)">-</button>
+            <span>${i.qty}</span>
+            <button onclick="changeQty('${i.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+      btn.classList.add('active');
+      activeCategory = btn.dataset.cat;
+      renderGrid();
+    });
+
+    const backdrop = document.getElementById('drawerBackdrop');
+    document.getElementById('openCart').addEventListener('click', () => backdrop.classList.add('open'));
+    document.getElementById('closeCart').addEventListener('click', () => backdrop.classList.remove('open'));
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+
+    document.getElementById('sendWhatsApp').addEventListener('click', () => {
+      const items = [...cart.values()];
+      if (!items.length) return alert('Adicione pelo menos um item ao carrinho.');
+      const nome = document.getElementById('customerName').value.trim() || 'Cliente';
+      const total = items.reduce((acc, i) => acc + i.qty * i.preco, 0);
+      const linhas = items.map((i) => `• ${i.qty}x ${i.nome} (${fmtBRL(i.qty * i.preco)})`).join('\n');
+      const msg = `Olá VidaLEV! Meu nome é *${nome}* e gostaria de fazer o pedido:\n\n${linhas}\n\n*Total: ${fmtBRL(total)}*`;
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    async function init() {
+      if (FEED_URL) {
+        try {
+          const res = await fetch(FEED_URL);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) products = data;
+        } catch (_) {}
+      }
+      renderGrid();
+      renderCart();
+    }
+
+    init();
+  </script>
+</body>
+</html>
